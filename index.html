@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chameleon Monochord (G0908)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD Bar -->
+    <header id="hud" class="hud hidden" aria-label="Game HUD">
+      <div class="hud-group hud-left">
+        <div class="hud-brand">
+          <span class="game-id">G0908</span>
+          <span class="game-title-mini">CHAMELEON MONOCHORD</span>
+        </div>
+        <div class="hud-pill" id="hud-level">Level 1/4 · The Awakening Vines</div>
+        <div class="hud-lives" id="hud-lives" title="Explorer Lives"></div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="hud-ratio-box" id="hud-ratio-box">
+          <span class="hud-label" id="hud-string-name">String I</span>
+          <span class="ratio-current" id="hud-current-ratio">1.50 : 1.50</span>
+          <span class="ratio-arrow">→</span>
+          <span class="ratio-target" id="hud-target-ratio">Target 1 : 2</span>
+        </div>
+        <div class="hud-pill" id="hud-progress">Mechanisms: 0 / 1</div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <div class="hud-alert hidden" id="hud-crumble-alert">
+          <span class="alert-dot crumble-dot"></span>
+          <span id="hud-crumble-text">Tile: 2.0s</span>
+        </div>
+        <div class="hud-alert hidden" id="hud-predator-alert">
+          <span class="alert-dot predator-dot"></span>
+          <span id="hud-predator-text">Predator Watching</span>
+        </div>
+        <button class="hud-btn" id="btn-mute" title="Toggle Audio (M)">🔊</button>
+        <button class="hud-btn" id="btn-restart" title="Restart Level (R)">↻ Restart</button>
+        <button class="hud-btn" id="btn-pause" title="Pause (ESC)">⏸ Pause</button>
+      </div>
+    </header>
+
+    <!-- Main Single-Screen Canvas Stage -->
+    <main id="stage-wrap">
+      <canvas id="game-canvas" width="1200" height="680"></canvas>
+
+      <!-- Contextual Tutorial Banner -->
+      <div id="tutorial-banner" class="tutorial-banner hidden">
+        <span class="tutorial-badge">GUIDE</span>
+        <span id="tutorial-text"></span>
+      </div>
+
+      <!-- Ratio Feedback Toast -->
+      <div id="feedback-toast" class="feedback-toast hidden"></div>
+
+      <!-- Main Menu Overlay -->
+      <section id="screen-menu" class="overlay-screen">
+        <div class="menu-card">
+          <div class="menu-tag">G0908 · PHYSICS PUZZLE PLATFORMER</div>
+          <h1 class="menu-title">CHAMELEON<br /><span>MONOCHORD</span></h1>
+          <p class="menu-lore">
+            Trapped inside the Chromatic Jungle, divide ancient vibrating strings into exact harmonic ratios to awaken vine mechanisms—while surviving two-second crumbling ruins and camouflaged predators.
+          </p>
+
+          <div class="menu-actions">
+            <button class="btn btn-primary" id="btn-play">▶ Enter the Jungle</button>
+            <button class="btn btn-secondary" id="btn-controls">◈ Controls &amp; Mechanics</button>
+          </div>
+
+          <div class="level-select-wrap">
+            <div class="level-select-header">Select Expedition Stage</div>
+            <div class="level-grid" id="level-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Controls / Guide Overlay -->
+      <section id="screen-controls" class="overlay-screen hidden">
+        <div class="modal-card wide-card">
+          <h2>Explorer Field Guide</h2>
+          <div class="controls-grid">
+            <div class="control-block">
+              <h3>Movement &amp; Platforming</h3>
+              <ul>
+                <li><kbd>A</kbd> / <kbd>D</kbd> (or <kbd>←</kbd> <kbd>→</kbd> when no node selected) — Move</li>
+                <li><kbd>W</kbd> / <kbd>Space</kbd> — Jump</li>
+                <li><kbd>E</kbd> — Select nearest string node / Interact with mechanism</li>
+                <li><kbd>R</kbd> — Instant Restart · <kbd>ESC</kbd> — Pause</li>
+              </ul>
+            </div>
+            <div class="control-block">
+              <h3>Monochord Tuning</h3>
+              <ul>
+                <li><strong>Click &amp; Drag</strong> a glowing pigment node along its string</li>
+                <li><strong>Release</strong> to test the mathematical ratio</li>
+                <li><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> — Fine-adjust the selected node</li>
+                <li>Click empty space to deselect node</li>
+              </ul>
+            </div>
+          </div>
+          <div class="mechanics-summary">
+            <div><strong>Harmonic Ratios:</strong> Divide strings into exact proportions (<code>1:2</code>, <code>1:3</code>, <code>2:3</code>, <code>3:4</code>) to extend vine bridges and unlock gates. Linked strings shift together!</div>
+            <div><strong>Crumbling Tiles:</strong> Cracked amber tiles collapse <strong>2.0 seconds</strong> after you step on them. Never linger!</div>
+            <div><strong>Camouflage Predators:</strong> Hidden eyes blend into vines. When a crimson warning cone awakens, stay outside its active gaze!</div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="btn-controls-back">Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="screen-pause" class="overlay-screen hidden">
+        <div class="modal-card">
+          <div class="menu-tag">EXPEDITION PAUSED</div>
+          <h2>Jungle Stillness</h2>
+          <p class="modal-sub" id="pause-level-label">Level 1 · The Awakening Vines</p>
+          <div class="modal-actions vertical">
+            <button class="btn btn-primary" id="btn-resume">▶ Resume</button>
+            <button class="btn btn-secondary" id="btn-pause-restart">↻ Restart Level</button>
+            <button class="btn btn-ghost" id="btn-pause-menu">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Complete Overlay -->
+      <section id="screen-level-clear" class="overlay-screen hidden">
+        <div class="modal-card clear-card">
+          <div class="menu-tag">HARMONY RESTORED</div>
+          <h2 id="clear-title">Stage Complete!</h2>
+          <p class="modal-sub" id="clear-stats"></p>
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="btn-next-level">Next Stage ▶</button>
+            <button class="btn btn-secondary" id="btn-clear-replay">↻ Replay</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="screen-gameover" class="overlay-screen hidden">
+        <div class="modal-card danger-card">
+          <div class="menu-tag danger-tag">EXPEDITION LOST</div>
+          <h2>Claimed by the Jungle</h2>
+          <p class="modal-sub" id="gameover-reason">You fell into the chromatic abyss.</p>
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="btn-gameover-retry">↻ Retry Level</button>
+            <button class="btn btn-secondary" id="btn-gameover-menu">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Victory Overlay -->
+      <section id="screen-victory" class="overlay-screen hidden">
+        <div class="modal-card victory-card">
+          <div class="menu-tag victory-tag">ALL MONOCHORDS SYNCHRONIZED</div>
+          <h2>The Jungle Core Awakens!</h2>
+          <p class="menu-lore">
+            Every chromatic string resonates in pure mathematical harmony. The ancient heart opens its luminous portal, and you escape the Chromatic Jungle alive!
+          </p>
+          <p class="modal-sub" id="victory-stats"></p>
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="btn-victory-replay">▶ Play Again</button>
+            <button class="btn btn-secondary" id="btn-victory-menu">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
