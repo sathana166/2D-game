@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hydra Metronome (G1552)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <header id="hud" class="hud hidden" aria-label="Game HUD">
+      <div class="hud-row">
+        <div class="hud-group">
+          <div class="brand-badge">
+            <span class="game-id">G1552</span>
+            <span class="game-title-mini">HYDRA METRONOME</span>
+          </div>
+          <div class="hud-pill" id="hud-level">Level 1/3 · The Silent Aqueduct</div>
+          <div class="hud-pill objective-pill" id="hud-objective">Sync Platform I &amp; open gate</div>
+        </div>
+
+        <div class="hud-group">
+          <div class="energy-wrap" title="Hydraulic Energy">
+            <span class="hud-label">ENERGY</span>
+            <div class="energy-bar-bg">
+              <div class="energy-bar-fill" id="hud-energy-fill" style="width: 100%"></div>
+            </div>
+            <span class="energy-val" id="hud-energy-val">100 / 100</span>
+          </div>
+
+          <div class="hud-pill tempo-pill" id="hud-tempo">♪ 68 BPM</div>
+          <div class="hud-pill" id="hud-progress">Sync: 0 / 1</div>
+        </div>
+
+        <div class="hud-group">
+          <button class="hud-btn" id="btn-mute" title="Toggle Audio (M)">🔊</button>
+          <button class="hud-btn" id="btn-restart" title="Restart Level (R)">↻ Restart</button>
+          <button class="hud-btn" id="btn-pause" title="Pause (Space)">⏸ Pause</button>
+        </div>
+      </div>
+
+      <div class="hud-row hud-status-row">
+        <div class="sync-indicators" id="hud-sync-indicators"></div>
+        <div class="status-pills">
+          <div class="hud-pill status-pill" id="hud-weight-status">Weight: Ready on Track</div>
+          <div class="hud-pill alert-pill hidden" id="hud-floodgate-alert">⚠ Floodgate Closing!</div>
+          <div class="hud-pill tempo-warn hidden" id="hud-tempo-countdown">Tempo Shift: 5.0s</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Single-Screen Canvas Stage -->
+    <main id="stage-wrap">
+      <canvas id="game-canvas" width="1200" height="680"></canvas>
+
+      <!-- Tutorial / Hint Banner -->
+      <div id="tutorial-banner" class="tutorial-banner hidden">
+        <span class="tutorial-badge">AQUEDUCT GUIDE</span>
+        <span id="tutorial-text"></span>
+      </div>
+
+      <!-- Event Feedback Toast -->
+      <div id="feedback-toast" class="feedback-toast hidden"></div>
+
+      <!-- Main Menu -->
+      <section id="screen-menu" class="overlay-screen">
+        <div class="menu-card">
+          <div class="menu-tag">G1552 · PHYSICS RESOURCE PUZZLE</div>
+          <h1 class="menu-title">HYDRA <span>METRONOME</span></h1>
+          <p class="menu-lore">
+            Command ancient braided delta aqueducts. Slide pendulum weights along mechanical canal tracks, bounce them off golden angled bumper walls, and strike platform actuators on the metronome beat—without exhausting hydraulic energy or hitting silted floodgates.
+          </p>
+
+          <div class="menu-actions">
+            <button class="btn btn-primary" id="btn-play">▶ Begin Aqueduct Trial</button>
+            <button class="btn btn-secondary" id="btn-instructions">◈ Instructions</button>
+          </div>
+
+          <div class="level-select-wrap">
+            <div class="level-select-header">Select Aqueduct Chamber</div>
+            <div class="level-grid" id="level-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instructions Overlay -->
+      <section id="screen-instructions" class="overlay-screen hidden">
+        <div class="modal-card wide-card">
+          <h2>Hydra Aqueduct Field Manual</h2>
+          <div class="guide-grid">
+            <div class="guide-box">
+              <h3>Controls</h3>
+              <ul>
+                <li><strong>Left Click &amp; Drag</strong> — Slide a pendulum weight along its canal track</li>
+                <li><strong>Release Mouse</strong> — Launch the weight into the aqueduct system</li>
+                <li><kbd>Space</kbd> — Pause / Resume gameplay</li>
+                <li><kbd>R</kbd> — Instant Restart · <kbd>ESC</kbd> — Main Menu</li>
+              </ul>
+            </div>
+            <div class="guide-box">
+              <h3>Mechanics &amp; Strategy</h3>
+              <ul>
+                <li><strong>Indirect Rebounds:</strong> Aim via golden 45° bumper walls to strike glowing actuators.</li>
+                <li><strong>Metronome Timing:</strong> Launch so the weight hits the actuator while the linked platform glows in its <em>Sync Zone</em>.</li>
+                <li><strong>Energy Resource:</strong> Launches cost <code>15</code> energy; syncing awards <code>+25</code>; silted floodgates drain extra energy!</li>
+              </ul>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="btn-instructions-back">Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="screen-pause" class="overlay-screen hidden">
+        <div class="modal-card">
+          <div class="menu-tag">MECHANISMS PAUSED</div>
+          <h2>Aqueducts Halted</h2>
+          <p class="modal-sub" id="pause-level-label">Level 1 · The Silent Aqueduct</p>
+          <div class="modal-actions vertical">
+            <button class="btn btn-primary" id="btn-resume">▶ Resume</button>
+            <button class="btn btn-secondary" id="btn-pause-restart">↻ Restart Level</button>
+            <button class="btn btn-ghost" id="btn-pause-menu">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Completed Overlay -->
+      <section id="screen-level-clear" class="overlay-screen hidden">
+        <div class="modal-card clear-card">
+          <div class="menu-tag">AQUEDUCT SYNCHRONIZED</div>
+          <h2 id="clear-title">Gate Opened!</h2>
+          <p class="modal-sub" id="clear-stats"></p>
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="btn-next-level">Next Chamber ▶</button>
+            <button class="btn btn-secondary" id="btn-clear-replay">↻ Replay</button>
+            <button class="btn btn-ghost" id="btn-clear-menu">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="screen-gameover" class="overlay-screen hidden">
+        <div class="modal-card danger-card">
+          <div class="menu-tag danger-tag">HYDRAULIC FAILURE</div>
+          <h2>Aqueduct Stalled</h2>
+          <p class="modal-sub" id="gameover-reason">Hydraulic energy exhausted before all platforms could synchronize.</p>
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="btn-gameover-retry">↻ Retry Level</button>
+            <button class="btn btn-secondary" id="btn-gameover-menu">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
